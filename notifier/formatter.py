@@ -56,7 +56,7 @@ class NotificationFormatter:
             lines.append(f"📊 *Marks:* {activity.marks}")
 
         if activity.description:
-            clean_desc = (activity.description[:250] + "...") if len(activity.description) > 250 else activity.description
+            clean_desc = (activity.description[:250].rstrip() + "...") if len(activity.description) > 250 else activity.description
             lines.append(f"\n💬 *Details:*\n{clean_desc}")
 
         if activity.local_file_path:
