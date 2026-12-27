@@ -574,11 +574,12 @@ class Database:
             cursor = conn.execute("SELECT * FROM course_marks ORDER BY course_name, entered_at ASC")
             return [dict(row) for row in cursor.fetchall()]
 
-    def delete_course_mark(self, mark_id: int):
-        """Deletes a mark entry by its primary key id."""
+    def delete_course_mark(self, mark_id: int) -> bool:
+        """Return whether a mark entry was deleted."""
         with self._get_connection() as conn:
-            conn.execute("DELETE FROM course_marks WHERE id = ?", (mark_id,))
+            cursor = conn.execute("DELETE FROM course_marks WHERE id = ?", (mark_id,))
             conn.commit()
+            return cursor.rowcount > 0
 
     # --- RUBRIC AUDITS (Pre-Submission Auditor) ---
 

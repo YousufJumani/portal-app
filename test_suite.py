@@ -391,11 +391,26 @@ class TestAcademicMonitor(unittest.TestCase):
 
         # Delete a mark
         mark_id = marks[0]["id"]
-        self.db.delete_course_mark(mark_id)
+        self.assertIs(self.db.delete_course_mark(mark_id), True)
+        self.assertIs(self.db.delete_course_mark(mark_id), False)
         marks_after = self.db.get_course_marks("c1")
         self.assertEqual(len(marks_after), 1)
 
         print("[PASS] test_sessional_margin_guard PASSED")
+
+    def test_delete_mark_api(self):
+        from fastapi.testclient import TestClient
+        from dashboard.app import create_dashboard_app
+
+        self.db.upsert_course_mark("c1", "Test Course", "Quiz 1", "quiz", 18.0, 20.0)
+        mark_id = self.db.get_course_marks("c1")[0]["id"]
+        url = f"/api/margin/delete-mark/{mark_id}"
+        with TestClient(create_dashboard_app(self.db)) as client:
+            response = client.delete(url)
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.json()["status"], "success")
+            self.assertEqual(self.db.get_course_marks("c1"), [])
+            self.assertEqual(client.delete(url).status_code, 404)
 
     def test_pre_submission_rubric_auditor(self):
         """Test RubricAuditor heuristic mode (no API key needed)."""

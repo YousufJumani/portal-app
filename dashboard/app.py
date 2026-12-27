@@ -374,7 +374,8 @@ def create_dashboard_app(database: Database, monitor_agent=None) -> FastAPI:
 
     @app.delete("/api/margin/delete-mark/{mark_id}")
     async def delete_mark(mark_id: int):
-        database.delete_course_mark(mark_id)
+        if not database.delete_course_mark(mark_id):
+            raise HTTPException(status_code=404, detail=f"Mark entry {mark_id} not found.")
         return {"status": "success", "message": f"Mark entry {mark_id} deleted."}
 
     @app.get("/api/margin/marks/{course_id}")
