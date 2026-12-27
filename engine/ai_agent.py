@@ -41,17 +41,16 @@ class AcademicAIAgent:
         Saves the summary on the activity object.
         """
         target_file = file_path or activity.local_file_path
-        if not target_file or not os.path.exists(target_file):
-            # Fallback to activity description if no document file
-            if activity.description and len(activity.description.strip()) > 30:
-                text_content = activity.description
-            else:
-                return f"No document attached. {activity.title} in {activity.course_name}."
-        else:
-            text_content = DocumentParser.extract_text(target_file, max_chars=12000)
+        has_document = bool(target_file and os.path.exists(target_file))
+        text_content = DocumentParser.extract_text(target_file, max_chars=12000) if has_document else ""
 
         if not text_content or len(text_content.strip()) < 20:
-            return f"Document uploaded for {activity.title}. Contents could not be textually extracted (scanned or binary)."
+            if activity.description and len(activity.description.strip()) > 30:
+                text_content = activity.description
+            elif has_document:
+                return f"Document uploaded for {activity.title}. Contents could not be textually extracted (scanned or binary)."
+            else:
+                return f"No document attached. {activity.title} in {activity.course_name}."
 
         # 1. If Gemini Client is configured and not in quota backoff, run LLM summarization
         if self.client and time.time() >= self.quota_exhausted_until:
