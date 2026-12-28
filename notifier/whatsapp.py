@@ -22,16 +22,23 @@ class ConsoleLogNotifier(BaseWhatsAppNotifier):
         logger.info(f"Simulated WhatsApp message dispatched to {to_number}")
         return True
 
+def _twilio_address(number: Optional[str]) -> str:
+    """Returns "whatsapp:<number>" with exactly one prefix, or "" when there is no number."""
+    text = (number or "").strip()
+    if text.lower().startswith("whatsapp:"):
+        text = text[len("whatsapp:"):].strip()
+    return f"whatsapp:{text}" if text else ""
+
 class TwilioWhatsAppNotifier(BaseWhatsAppNotifier):
     """
     Official Twilio WhatsApp API.
     Zero risk of account ban. Requires Twilio Account SID and Auth Token.
     Supports Twilio Sandbox for personal testing.
     """
-    def __init__(self, account_sid: str, auth_token: str, from_number: str):
+    def __init__(self, account_sid: str, auth_token: str, from_number: Optional[str]):
         self.account_sid = account_sid
         self.auth_token = auth_token
-        self.from_number = from_number if from_number.startswith("whatsapp:") else f"whatsapp:{from_number}"
+        self.from_number = _twilio_address(from_number)
         self.endpoint = f"https://api.twilio.com/2010-04-01/Accounts/{account_sid}/Messages.json"
 
     def send_message(self, to_number: str, message: str) -> bool:
@@ -39,11 +46,15 @@ class TwilioWhatsAppNotifier(BaseWhatsAppNotifier):
             logger.error("Twilio credentials missing.")
             return False
 
-        if not to_number or not to_number.strip():
+        if not self.from_number:
+            logger.error("Twilio sender number is blank.")
+            return False
+
+        formatted_to = _twilio_address(to_number)
+        if not formatted_to:
             logger.error("Twilio recipient number is blank.")
             return False
 
-        formatted_to = to_number if to_number.startswith("whatsapp:") else f"whatsapp:{to_number}"
         try:
             res = requests.post(
                 self.endpoint,
