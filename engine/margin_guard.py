@@ -13,6 +13,7 @@ Alert levels
 """
 
 import logging
+import math
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Tuple
 
@@ -88,7 +89,11 @@ class MarginGuard:
         overall_total   : Maximum marks for the course overall (default 100)
 
         Returns a dict suitable for JSON serialisation.
+        Raises ValueError if sessional_total is not finite and positive.
         """
+        if not math.isfinite(sessional_total) or sessional_total <= 0:
+            raise ValueError("sessional_total must be finite and positive")
+
         # Marks needed in the FULL sessional to reach A boundary.
         marks_needed_for_A = (CUST_A_BOUNDARY / 100.0) * sessional_total
         if not entries:
