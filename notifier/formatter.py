@@ -79,10 +79,11 @@ class NotificationFormatter:
         """
         deadline_str = activity.deadline.strftime("%d %b, %I:%M %p") if activity.deadline else "Upcoming"
         urgency_indicator = "🚨 URGENT" if hours_threshold <= 24 else "⏰"
+        countdown = "Due Now" if hours_threshold <= 0 else f"{hours_threshold}h Left"
         portal_url = activity.portal_url
         portal_link = f"\n🔗 *Portal Link:* {portal_url}" if portal_url and portal_url.strip() else ""
 
-        return f"""{urgency_indicator} *Deadline Reminder ({hours_threshold}h Left)*
+        return f"""{urgency_indicator} *Deadline Reminder ({countdown})*
 
 📌 *Course:* {activity.course_name}
 🎯 *Task:* {activity.title}
