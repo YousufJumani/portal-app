@@ -36,6 +36,8 @@ class GPAEngine:
     @staticmethod
     def percentage_to_grade(percentage: float) -> Tuple[str, float]:
         """Maps a total percentage to Letter Grade and Grade Point."""
+        if not math.isfinite(percentage):
+            raise ValueError("percentage must be finite")
         pct = round(percentage, 2)
         for threshold in CUST_GRADING_SCALE:
             if pct >= threshold.min_pct:
