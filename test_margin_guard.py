@@ -12,6 +12,13 @@ class MarginGuardTests(unittest.TestCase):
             "midterm", "2026-01-01",
         )
 
+    def test_invalid_sessional_totals_raise_value_error(self):
+        for sessional_total in (0, -10, float("nan"), float("inf"), float("-inf")):
+            for entries in ([], [self.entry(5, 10)]):
+                with self.subTest(sessional_total=sessional_total, has_entries=bool(entries)):
+                    with self.assertRaises(ValueError):
+                        MarginGuard.compute_margin(entries, sessional_total=sessional_total)
+
     def test_unreachable_a_is_critical(self):
         result = MarginGuard.compute_margin([self.entry(0, 20)])
         self.assertEqual(result["marks_needed_for_A"], 51)
