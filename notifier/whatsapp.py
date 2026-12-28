@@ -147,15 +147,18 @@ class TelegramNotifier(BaseWhatsAppNotifier):
     Direct Telegram Bot notifier or CallMeBot Telegram.
     100% Free, zero account limit, instant delivery.
     """
-    def __init__(self, bot_token: str = "", chat_id: str = "", callmebot_username: str = ""):
+    def __init__(self, bot_token: str = "", chat_id: str = "", callmebot_username: Optional[str] = ""):
         self.bot_token = bot_token
         self.chat_id = chat_id
         self.callmebot_username = callmebot_username
 
-    def send_message(self, to_number: str, message: str) -> bool:
+    def send_message(self, to_number: Optional[str], message: str) -> bool:
         # If standard Telegram Bot token & chat_id provided
         if self.bot_token and (to_number or self.chat_id):
             cid = to_number or self.chat_id
+            if isinstance(cid, str) and not cid.strip():
+                logger.error("Telegram chat ID is blank.")
+                return False
             url = f"https://api.telegram.org/bot{self.bot_token}/sendMessage"
             try:
                 res = requests.post(url, json={"chat_id": cid, "text": message, "parse_mode": "Markdown"}, timeout=15)
@@ -170,7 +173,7 @@ class TelegramNotifier(BaseWhatsAppNotifier):
                 return False
 
         # If CallMeBot Telegram user provided
-        user = (to_number or self.callmebot_username).lstrip("@")
+        user = (to_number or self.callmebot_username or "").strip().lstrip("@")
         if user:
             encoded_text = urllib.parse.quote_plus(message)
             url = f"https://api.callmebot.com/text.php?user=@{user}&text={encoded_text}"
